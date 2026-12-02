@@ -29,5 +29,5 @@ public struct ProjectileProfile
 public class AttackUnitData : UnitData
 {
     [Tooltip("攻撃ステータス")] public AttackProfile attackProfile;
-    [Tooltip("基本ステータス")] public ProjectileProfile projectileProfile;
+    [Tooltip("発射物ステータス")] public ProjectileProfile projectileProfile;
 }

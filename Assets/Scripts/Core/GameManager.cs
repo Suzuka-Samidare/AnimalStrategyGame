@@ -45,6 +45,7 @@ public class GameManager : MonoBehaviour, IInitializable
     private UnitDetailController _unitDetailController;
     private TileManager _tileManager;
     private SoundManager _soundManager;
+    [SerializeField] private TutorialController _tutorialController;
 
     [SerializeField]
     private List<Tile> CallingTiles;
@@ -246,6 +247,9 @@ public class GameManager : MonoBehaviour, IInitializable
         {
             // インフォメーションの表示
             _infomationController.Open(initMessage);
+            // チュートリアル開始
+            _tutorialController.OnCompleted = () => _infomationController.UpdateMessage(initMessage);
+            _tutorialController.FocusStart();
             // 準備時間終了後の処理を登録
             _phaseTimer.OnTimerComplete += EnterActionPhase;
             return UniTask.CompletedTask;
