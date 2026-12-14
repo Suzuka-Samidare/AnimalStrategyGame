@@ -400,6 +400,14 @@ public class TimelineManager : MonoBehaviour, IInitializable
     }
 
     /// <summary>
+    /// 両陣営の予約内容を合わせたタイムラインをUIに描画
+    /// </summary>
+    public void RefreshCombinedTimelineView()
+    {
+        _timelinePresenter.UpdateTimeline(_timeline);
+    }
+
+    /// <summary>
     /// プレイヤータイムライン内のコマンドを除外する
     /// </summary>
     private void RemovePlayerTimelineCommand(int index)

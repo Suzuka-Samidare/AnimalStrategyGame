@@ -3,6 +3,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine.SceneManagement;
 using System;
 using System.Collections.Generic;
+using TutorialTiming = TutorialController.TutorialTiming;
 
 public class GameManager : MonoBehaviour, IInitializable
 {
@@ -46,6 +47,7 @@ public class GameManager : MonoBehaviour, IInitializable
     private TileManager _tileManager;
     private SoundManager _soundManager;
     [SerializeField] private TutorialController _tutorialController;
+    private CallUnitTimerController _callUnitTimerController;
 
     [SerializeField]
     private List<Tile> CallingTiles;
@@ -105,6 +107,7 @@ public class GameManager : MonoBehaviour, IInitializable
         _unitDetailController = UnitDetailController.Instance;
         _tileManager = TileManager.Instance;
         _soundManager = SoundManager.Instance;
+        _callUnitTimerController = new CallUnitTimerController(_mapManager);
     }
 
     private void NotifyGameOver()
@@ -124,7 +127,7 @@ public class GameManager : MonoBehaviour, IInitializable
             bool isActiveInfo = _infomationController.gameObject.activeSelf;
             if (isActiveInfo)
             {
-                _infomationController.UpdateMessage(initMessage);
+                _infomationController.UpdateText(initMessage);
             }
             else
             {
@@ -157,22 +160,6 @@ public class GameManager : MonoBehaviour, IInitializable
                     _infomationController.Open(initMessage);
                 }
             ); 
-        }
-    }
-
-    private void SetCallUnitTimersPaused(bool isPaused)
-    {
-        List<Tile> CallingTiles = _mapManager.GetCallingTiles(Owner.Player);
-        CallingTiles.AddRange(_mapManager.GetCallingTiles(Owner.Enemy));
-
-        foreach (Tile tile in CallingTiles)
-        {
-            if (tile.Unit is not CallUnit callUnit)
-            {
-                throw new InvalidOperationException("タイマー処理を実行できません：登録されているユニットはCallではありません。");
-            }
-            if (isPaused) callUnit.Controller.PauseTimer();
-            else callUnit.Controller.ResumeTimer();
         }
     }
 
@@ -248,8 +235,7 @@ public class GameManager : MonoBehaviour, IInitializable
             // インフォメーションの表示
             _infomationController.Open(initMessage);
             // チュートリアル開始
-            _tutorialController.OnCompleted = () => _infomationController.UpdateMessage(initMessage);
-            _tutorialController.FocusStart();
+            _tutorialController.Begin(TutorialTiming.OnEnterInit);
             // 準備時間終了後の処理を登録
             _phaseTimer.OnTimerComplete += EnterActionPhase;
             return UniTask.CompletedTask;
@@ -277,20 +263,52 @@ public class GameManager : MonoBehaviour, IInitializable
             // ステータスのリジェネ開始
             _playerManager.StartRegen();
             // 呼出中ユニットのタイマーを再開
-            SetCallUnitTimersPaused(false);
+            _callUnitTimerController.ResumeTimers();
             // 選択中フラグを有効化し、タイルを明滅させる。
             _tileManager.ActivateSelectedFlag();
             return UniTask.CompletedTask;
         };
+        Func<UniTask> firstTutorialEvents = () =>
+        {
+            // 次のチュートリアルを表示
+            _tutorialController.Begin(TutorialTiming.OnEnterPreparation);
+            // フェーズタイマーの秒数設定のみ行っておく
+            _phaseTimer.Start(_timeLimit);
+            _phaseTimer.Pause();
+            // ステータスのリジェネ開始
+            _playerManager.StartRegen();
+            // 呼出中ユニットのタイマーを再開
+            _callUnitTimerController.ResumeTimers();
+            return UniTask.CompletedTask;
+        };
+        Func<UniTask> secondTutorialEvents = () =>
+        {
+            // 次のチュートリアルを表示
+            _tutorialController.Begin(TutorialTiming.OnEnterPreparation2nd);
+            // フェーズタイマーの秒数設定のみ行っておく
+            _phaseTimer.Start(_timeLimit);
+            _phaseTimer.Pause();
+            return UniTask.CompletedTask;
+        };
+        if (!_tutorialController.TutorialDict[TutorialTiming.OnEnterPreparation].isCompleted)
+        {
+            await EnterPhase(Phase.PREPARATION, openingEvents, firstTutorialEvents);
+            return;
+        }
+        if (!_tutorialController.TutorialDict[TutorialTiming.OnEnterPreparation2nd].isCompleted)
+        {
+            await EnterPhase(Phase.PREPARATION, openingEvents, secondTutorialEvents);
+            return;
+        }
         await EnterPhase(Phase.PREPARATION, openingEvents, closedEvents);
     }
 
-    private async void EnterActionPhase()
+    public async void EnterActionPhase()
     {
         Func<UniTask> openingEvents = () =>
         {
             // 呼出中ユニットのタイマーを一時停止
-            SetCallUnitTimersPaused(true);
+            _callUnitTimerController.PauseTimers();
             // リジェネ停止
             _playerManager.StopRegen();
             // タイマーリセット
@@ -308,25 +326,20 @@ public class GameManager : MonoBehaviour, IInitializable
         {
             ProcessActionPhase();
             return UniTask.CompletedTask;
-            // if (_timelineManager.TimelineCount > 0)
-            // {
-            //     await _timelineManager.ProcessTimeline();
-            //     if (IsGameOver) {
-            //         EnterGameOver();
-            //         return;
-            //     };
-            //     _infomationController.Open("このターンにおける全て攻撃が完了しました。");
-            // }
-            // else
-            // {
-            //     _infomationController.Open("このターンで実行される攻撃はありませんでした。");
-            // }
-
-            // await UniTask.Delay(2000);
-            // _infomationController.Close();
-            // CameraMovement.Instance.MoveTo(TileManager.Instance.PlayerMapLastViewedPosition);
-            // EnterPreparationPhase();
         };
+        Func<UniTask> tutorialEvents = () =>
+        {
+            // チュートリアル用で先にタイムラインのUIを更新する。
+            _timelineManager.RefreshCombinedTimelineView();
+            // 次のチュートリアルを表示
+            _tutorialController.Begin(TutorialTiming.OnEnterAction);
+            return UniTask.CompletedTask;
+        };
+        if (!_tutorialController.TutorialDict[TutorialTiming.OnEnterAction].isCompleted)
+        {
+            await EnterPhase(Phase.ACTION, openingEvents, tutorialEvents);
+            return;
+        }
         await EnterPhase(Phase.ACTION, openingEvents, closedEvents);
     }
 
@@ -363,5 +376,29 @@ public class GameManager : MonoBehaviour, IInitializable
         currentPhase = phase;
         _uiManager.SwitchMenu(phase);
         _uiManager.UpdatePhase(phase.ToString());
+    }
+
+    /// <summary>
+    /// タイムラインの攻撃実行（チュートリアルUnityEnvent参照用）
+    /// </summary>
+    public void OnStartProcessActionPhase()
+    {
+        ProcessActionPhase();
+    }
+
+    /// <summary>
+    /// フェーズタイマーの再開（チュートリアルUnityEnvent参照用）
+    /// </summary>
+    public void OnResumePhaseTimer()
+    {
+        _phaseTimer.Start();
+    }
+
+    /// <summary>
+    /// 全ての呼出中ユニットのタイマーを再開（UnityEvent参照用）
+    /// </summary>
+    public void OnCallUnitResumeTimers()
+    {
+        _callUnitTimerController.ResumeTimers();
     }
 }

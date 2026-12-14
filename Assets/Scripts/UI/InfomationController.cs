@@ -7,9 +7,11 @@ using TMPro;
 public class InfomationController : MonoBehaviour
 {
     public static InfomationController Instance { get; private set; }
-    public TextMeshProUGUI messageText;
 
     private VisibilityController _visibility;
+    private Canvas _canvas;
+    private TextMeshProUGUI _text;
+
     private CancellationTokenSource _cts;
     
     private void Awake()
@@ -18,6 +20,8 @@ public class InfomationController : MonoBehaviour
         else Destroy(gameObject);
 
         _visibility = GetComponent<VisibilityController>();
+        _canvas = GetComponent<Canvas>();
+        _text = GetComponentInChildren<TextMeshProUGUI>();
     }
 
     private void OnDestroy()
@@ -31,7 +35,7 @@ public class InfomationController : MonoBehaviour
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
 
-        messageText.text = message;
+        _text.text = message;
         _visibility.Show();
     }
 
@@ -49,8 +53,14 @@ public class InfomationController : MonoBehaviour
         _visibility.Hide();
     }
 
-    public void UpdateMessage(string message)
+    public void UpdateText(string message)
     {
-        messageText.text = message;
+        _text.text = message;
+    }
+
+    public void SetCanvasSorting(bool overrideSorting, int sortingOrder)
+    {
+        _canvas.overrideSorting = overrideSorting;
+        _canvas.sortingOrder = sortingOrder;
     }
 }
