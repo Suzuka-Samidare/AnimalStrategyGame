@@ -143,13 +143,11 @@ public class SoundManager : MonoBehaviour
     
     public void PlayBGM()
     {
-        Debug.Log("PLAY BGM");
         _bgmAudioSource.Play();
     }
 
     public void StopBGM()
     {
-        Debug.Log("STOP BGM");
         _bgmAudioSource.Stop();
     }
 
@@ -197,7 +195,6 @@ public class SoundManager : MonoBehaviour
     {
         if (_seInfoDict.TryGetValue(id, out var clip))
         {
-            Debug.Log("PLAY SE");
             _seAudioSource.PlayOneShot(clip);
         }
     }
@@ -209,7 +206,6 @@ public class SoundManager : MonoBehaviour
     {
         if (_voiceInfoDict.TryGetValue(id, out var clip))
         {
-            Debug.Log("PLAY Voice");
             _seAudioSource.PlayOneShot(clip);
         }
     }
