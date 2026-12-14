@@ -3,10 +3,10 @@ using Phase = GameManager.Phase;
 
 public class MapInputHandler : MonoBehaviour
 {
-    [SerializeField]
-    private GameManager _gameManager;
-    private TileManager _tileManager;
-    private UnitDetailController _unitDetailController;
+    [SerializeField] private GameManager _gameManager;
+    [SerializeField] private TileManager _tileManager;
+    [SerializeField] private UnitDetailController _unitDetailController;
+    [SerializeField] private TutorialController _tutorialController;
 
     private void Start()
     {
@@ -26,7 +26,7 @@ public class MapInputHandler : MonoBehaviour
 
         Phase currentPhase = _gameManager.currentPhase;
 
-        // 接触したオブジェクトが無い場合、タイル選択状態を解除
+        // 接触結果に応じて処理
         if (Physics.Raycast(ray, out hit))
         {
             // TODO: コードが冗長、TimelineManagerを依存関係に含めて大丈夫か
@@ -102,5 +102,11 @@ public class MapInputHandler : MonoBehaviour
 
         // ユニットがいない場合は詳細情報の非表示（共通処理）
         if (tile.Unit == null) _unitDetailController.Close();
+
+        // チュートリアル中の場合、次の説明を表示するかの確認を行う。
+        if (_tutorialController.IsTutorialActive)
+        {
+            _tutorialController.ShouldShowTutorialForTile(tile);
+        }
     }
 }
