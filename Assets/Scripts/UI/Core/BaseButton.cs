@@ -33,7 +33,6 @@ public class BaseButton : MonoBehaviour {
 
     private void PlayClickSE()
     {
-        Debug.Log("PlayClickSE");
         if (SoundManager.Instance != null)
         {
             if (_isCancelButton)

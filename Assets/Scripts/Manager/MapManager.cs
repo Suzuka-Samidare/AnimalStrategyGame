@@ -354,24 +354,17 @@ public class MapManager : MonoBehaviour, IInitializable
         return tiles;
     }
 
-    // /// <summary>
-    // /// 敵マップ上Callingユニットが配置されているタイルの全取得
-    // /// </summary>
-    // public List<CallUnit> GetCallingTiles(Owner owner)
-    // {
-    //     Tile[,] mapData = owner == Owner.Player ? playerMapData : enemyMapData;
-    //     List<CallUnit> callUnits = new List<CallUnit>();
-    //     ForEachTile((x, y) =>
-    //     {
-    //         UnitBase unit = mapData[x, y].Unit;
-    //         if (unit != null && unit is CallUnit callUnit) 
-    //         {
-    //             callUnits.Add(callUnit);
-    //         }
-    //     });
+    /// <summary>
+    /// 敵マップ上Callingユニットが配置されているタイルの全取得
+    /// </summary>
+    public List<Tile> GetAllCallingTiles()
+    {
+        var callingTiles = new List<Tile>();
+        callingTiles.AddRange(GetCallingTiles(Owner.Player));
+        callingTiles.AddRange(GetCallingTiles(Owner.Enemy));
 
-    //     return callUnits;
-    // }
+        return callingTiles;
+    }
 
     /// <summary>
     /// マップ全体を1回だけ走査し、ユニットが存在するタイルをリアルタイムに列挙する
