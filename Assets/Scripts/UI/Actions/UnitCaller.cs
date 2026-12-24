@@ -2,6 +2,8 @@ using UnityEngine;
 
 [RequireComponent(typeof(UnitCallerCondition))]
 public class UnitCaller : MonoBehaviour, IButtonAction {
+    [SerializeField, Tooltip("ユニットタイプ")]
+    private UnitType _unitType;
     [SerializeField, Tooltip("ユニットデータ")]
     private UnitData _unitData;
 
@@ -14,7 +16,6 @@ public class UnitCaller : MonoBehaviour, IButtonAction {
     private void Awake()
     {
         _unitCallerCondition = GetComponent<UnitCallerCondition>();
-        _unitCallerCondition.Initialize(_unitData);
     }
 
     private void Start()
@@ -22,6 +23,11 @@ public class UnitCaller : MonoBehaviour, IButtonAction {
         _tileManager = TileManager.Instance;
         _unitSpawnManager = UnitSpawnManager.Instance;
         _playerManager = PlayerManager.Instance;
+
+        if (_unitSpawnManager.UnitCatalogSO.TryGet(_unitType, out _unitData))
+        {
+            _unitCallerCondition.Initialize(_unitData);
+        }
     }
 
     public void Execute() {
@@ -32,12 +38,12 @@ public class UnitCaller : MonoBehaviour, IButtonAction {
         if (_unitData.callTime > 0)
         {
             // Debug.Log("SpawnUnitOnSelectedUnit: 待ち時間ありのユニットです。");
-            _unitSpawnManager.SpawnUnitDelayed(_tileManager.selectedTile, _unitData);
+            _unitSpawnManager.SpawnUnitDelayed(_tileManager.selectedTile, _unitType);
         }
         else
         {
             // Debug.Log("SpawnUnitOnSelectedUnit: 待ち時間なしのユニットです。");
-            _unitSpawnManager.SpawnUnit(_tileManager.selectedTile, _unitData);
+            _unitSpawnManager.SpawnUnit(_tileManager.selectedTile, _unitType);
         }
     }
 }

@@ -1,10 +1,12 @@
 using System;
-using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 public class UnitSpawnManager : MonoBehaviour
 {
     public static UnitSpawnManager Instance { get; private set; }
+
+    [SerializeField] private UnitCatalogSO _unitCatalogSO;
+    public UnitCatalogSO UnitCatalogSO => _unitCatalogSO;
 
     [SerializeField] private FactionUnitPool playerPool;
     [SerializeField] private FactionUnitPool enemyPool;
@@ -26,11 +28,17 @@ public class UnitSpawnManager : MonoBehaviour
     /// <summary>
     /// プールからユニットの呼び出し
     /// </summary>
-    public void SpawnUnit(Tile tile, UnitData unitData)
+    public void SpawnUnit(Tile tile, UnitType unitType, UnitData unitData = null)
     {
         // DEBUG ============================================================
         // Debug.Log("SpawnUnit");
         // DEBUG ============================================================
+
+        if (unitData == null && !_unitCatalogSO.TryGet(unitType, out unitData))
+        {
+            Debug.LogWarning("[UnitSpawnManager]: UnitDataの取得に失敗しました。");
+            return;
+        }
 
         if (tile.Unit != null) return;
 
@@ -54,11 +62,18 @@ public class UnitSpawnManager : MonoBehaviour
         _mapManager.isDirty = true;
     }
 
-    public void SpawnUnitDelayed(Tile tile, UnitData unitData)
+    public void SpawnUnitDelayed(Tile tile, UnitType unitType)
     {
         // DEBUG ============================================================
         // Debug.Log("SpawnUnitDelayed");
         // DEBUG ============================================================
+
+        UnitData unitData;
+        if (!_unitCatalogSO.TryGet(unitType, out unitData))
+        {
+            Debug.LogWarning("[UnitSpawnManager]: UnitDataの取得に失敗しました。");
+            return;
+        }
 
         if (tile.Unit != null) return;
 
@@ -80,18 +95,10 @@ public class UnitSpawnManager : MonoBehaviour
         // 呼び出し完了時の処理
         Action onCompleteCallback = () =>
         {
-            // DEBUG ============================================================
-            // Debug.Log("onCompleteCallback");
-            // if (tile.Unit == null)
-            // {
-            //     Debug.LogError($"???????????");
-            // }
-            // DEBUG ============================================================
-
             // 仮ユニットの除去
             DespawnUnit(tile);
             // 本命ユニットの作成
-            SpawnUnit(tile, unitData);
+            SpawnUnit(tile, unitType);
         };
         // 呼び出しタイマー開始
         if (unit is CallUnit callUnit && callUnit.Controller is CallController callController)

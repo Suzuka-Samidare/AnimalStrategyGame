@@ -19785,7 +19785,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4769bf1cbfb97d4790512f21b2293ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _unitData: {fileID: 11400000, guid: 85b9680584d3ef14181b1e10f8fead8f, type: 2}
+  _unitType: 1
+  _unitData: {fileID: 0}
 --- !u!114 &621180045
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22997,7 +22998,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4769bf1cbfb97d4790512f21b2293ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _unitData: {fileID: 11400000, guid: 8c6816015ae3b5446b23f527cd2400d1, type: 2}
+  _unitType: 9
+  _unitData: {fileID: 0}
 --- !u!114 &770301678
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25344,6 +25346,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4769bf1cbfb97d4790512f21b2293ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _unitType: 7
   _unitData: {fileID: 0}
 --- !u!114 &840493319
 MonoBehaviour:
@@ -30293,6 +30296,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4769bf1cbfb97d4790512f21b2293ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _unitType: 5
   _unitData: {fileID: 0}
 --- !u!114 &1002587884
 MonoBehaviour:
@@ -36974,7 +36978,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4769bf1cbfb97d4790512f21b2293ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _unitData: {fileID: 11400000, guid: f7cf31ab1e9fcb244a6a90eac4e4f3a3, type: 2}
+  _unitType: 8
+  _unitData: {fileID: 0}
 --- !u!114 &1264144538
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42693,6 +42698,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4769bf1cbfb97d4790512f21b2293ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _unitType: 6
   _unitData: {fileID: 0}
 --- !u!114 &1415608249
 MonoBehaviour:
@@ -46609,6 +46615,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07fbee0c9985fa34b93102120277ed4c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _unitCatalogSO: {fileID: 11400000, guid: eaa0d2729d092d14f92d8c6a6639785f, type: 2}
   playerPool: {fileID: 1219966929}
   enemyPool: {fileID: 888479909}
 --- !u!1 &1528345977
@@ -47009,7 +47016,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4769bf1cbfb97d4790512f21b2293ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _unitData: {fileID: 11400000, guid: cb96ac56a39962f4fb28a3d403690125, type: 2}
+  _unitType: 4
+  _unitData: {fileID: 0}
 --- !u!114 &1530924411
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50631,6 +50639,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4769bf1cbfb97d4790512f21b2293ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _unitType: 3
   _unitData: {fileID: 0}
 --- !u!114 &1662948987
 MonoBehaviour:
@@ -51310,7 +51319,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4769bf1cbfb97d4790512f21b2293ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _unitData: {fileID: 11400000, guid: b38d86599b778714cb805ff2e1c62e5b, type: 2}
+  _unitType: 2
+  _unitData: {fileID: 0}
 --- !u!114 &1684861402
 MonoBehaviour:
   m_ObjectHideFlags: 0
