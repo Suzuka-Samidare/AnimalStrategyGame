@@ -47,13 +47,13 @@ public class EnemyManager : MonoBehaviour, IInitializable
     {
         ResolveDependencies();
 
-        _unitSpawnManager.SpawnUnit(_mapManager.enemyMapData[3, 9], _herringData);
-        _unitSpawnManager.SpawnUnit(_mapManager.enemyMapData[5, 4], _herringData);
-        _unitSpawnManager.SpawnUnit(_mapManager.enemyMapData[0, 0], _squidData);
-        _unitSpawnManager.SpawnUnit(_mapManager.enemyMapData[0, 1], _colobusData);
-        _unitSpawnManager.SpawnUnit(_mapManager.enemyMapData[2, 3], _taipanData);
+        _unitSpawnManager.SpawnUnit(_mapManager.enemyMapData[3, 9], UnitType.Herring);
+        _unitSpawnManager.SpawnUnit(_mapManager.enemyMapData[5, 4], UnitType.Herring);
+        _unitSpawnManager.SpawnUnit(_mapManager.enemyMapData[0, 0], UnitType.Squid);
+        _unitSpawnManager.SpawnUnit(_mapManager.enemyMapData[0, 1], UnitType.Colobus);
+        _unitSpawnManager.SpawnUnit(_mapManager.enemyMapData[2, 3], UnitType.Taipan);
 
-        SpawnUnitRandomTiles(_hqData, _mapManager.maxHqCount);
+        SpawnUnitRandomTiles(UnitType.Headquarter, _mapManager.maxHqCount);
         // SpawnUnitRandomTiles(_herringData, 30);
 
         TimelineCommand command = _timelineManager.CreateEnemyCommand();
@@ -62,7 +62,7 @@ public class EnemyManager : MonoBehaviour, IInitializable
         await UniTask.CompletedTask;
     }
 
-    private void SpawnUnitRandomTiles(UnitData unitData, int count)
+    private void SpawnUnitRandomTiles(UnitType unitType, int count)
     {
         List<Tile> tiles = _mapManager.GetEnemyEmptyTiles(count);
 
@@ -70,7 +70,7 @@ public class EnemyManager : MonoBehaviour, IInitializable
 
         for (int i = 0; i < tiles.Count; i++)
         {
-            _unitSpawnManager.SpawnUnit(tiles[i], unitData);
+            _unitSpawnManager.SpawnUnit(tiles[i], unitType);
         }
     }
 }
